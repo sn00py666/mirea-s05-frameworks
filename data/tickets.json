@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "title": "Не работает принтер",
+    "description": "Принтер в учебной аудитории не печатает документы.",
+    "category": "hardware",
+    "affected_users": 12,
+    "work_stopped": false,
+    "priority": "medium",
+    "status": "new",
+    "assigned_to": null,
+    "created_at": "2026-09-15T10:00:00"
+  }
+]

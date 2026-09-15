@@ -1,0 +1,19 @@
+[
+  {
+    "id": 1,
+    "name": "Специалист по оборудованию",
+    "categories": [
+      "hardware"
+    ],
+    "max_active": 2
+  },
+  {
+    "id": 2,
+    "name": "Системный администратор",
+    "categories": [
+      "network",
+      "software"
+    ],
+    "max_active": 3
+  }
+]
