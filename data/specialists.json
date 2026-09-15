@@ -15,5 +15,30 @@
       "software"
     ],
     "max_active": 3
+  },
+  {
+    "id": 3,
+    "name": "Инженер учебных аудиторий",
+    "categories": [
+      "hardware",
+      "software"
+    ],
+    "max_active": 2
+  },
+  {
+    "id": 4,
+    "name": "Сетевой инженер",
+    "categories": [
+      "network"
+    ],
+    "max_active": 2
+  },
+  {
+    "id": 5,
+    "name": "Специалист по программному обеспечению",
+    "categories": [
+      "software"
+    ],
+    "max_active": 3
   }
 ]

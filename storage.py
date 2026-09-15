@@ -63,7 +63,7 @@ def load_specialists(filename: str | Path) -> dict[int, dict]:
         if (not isinstance(categories, list) or not categories
                 or any(cat not in CATEGORIES for cat in categories)):
             raise ValueError("Некорректные категории специалиста")
-        require_int(item.get("max_active"), "Лимит активных заявок")
+        require_int(item.get("max_active", ""), "Лимит активных заявок")
         result[item["id"]] = item
     return result
 
@@ -87,7 +87,7 @@ def load_tickets(filename: str | Path) -> list[dict]:
             raise ValueError("Неизвестная категория заявки")
         if item.get("status") not in STATUSES:
             raise ValueError("Неизвестный статус заявки")
-        users = require_int(item.get("affected_users"), "Пользователи", 0)
+        users = require_int(item.get("affected_users", ""), "Пользователи", 0)
         if type(item.get("work_stopped")) is not bool:
             raise ValueError("Некорректный признак остановки работы")
         priority = select_priority(users, item["work_stopped"])
