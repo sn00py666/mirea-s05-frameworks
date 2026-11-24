@@ -4,6 +4,10 @@
 <h1>Статистика заявок</h1>
 <div class="panel">
   <p>Всего заявок: <strong>{{ total }}</strong></p>
+  <p>Максимум затронутых пользователей: {{ maximum|default_if_none:"—" }}</p>
   <dl>{% for label, count in counts %}<dt>{{ label }}</dt><dd>{{ count }}</dd>{% endfor %}</dl>
+  <h2>По категориям</h2>
+  <dl>{% for item in categories %}<dt>{{ item.category__name }}</dt><dd>{{ item.count }}</dd>
+  {% empty %}<dt>Данных нет</dt>{% endfor %}</dl>
 </div>
 {% endblock %}

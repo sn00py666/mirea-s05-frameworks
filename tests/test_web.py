@@ -13,3 +13,10 @@ def test_public_pages(client, url, status):
 
 def test_ticket_title(client):
     assert "Не работает принтер" in client.get("/tickets/1/").content.decode()
+
+
+@pytest.fixture(autouse=True)
+def legacy_rows(db):
+    from django.core.management import call_command
+
+    call_command("import_legacy")

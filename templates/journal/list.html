@@ -2,7 +2,7 @@
 {% block title %}Журнал заявок{% endblock %}
 {% block content %}
 <h1>Журнал заявок</h1>
-{% block filters %}{% endblock %}
+{% block filters %}{% include "includes/ticket_filters.html" %}{% endblock %}
 <div class="rows">
   {% for item in tickets %}
   <article class="row">
@@ -15,5 +15,5 @@
   <p class="panel">Заявок по этим условиям нет.</p>
   {% endfor %}
 </div>
-{% block pagination %}{% endblock %}
+{% block pagination %}{% include "includes/pager.html" %}{% endblock %}
 {% endblock %}

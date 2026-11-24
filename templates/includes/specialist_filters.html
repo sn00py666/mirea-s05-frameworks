@@ -1,4 +1,7 @@
 <form method="get" class="panel filter-grid">
+  <label class="field">Имя
+    <input name="q" value="{{ q }}">
+  </label>
   <label class="field">Категория
     <select name="category">
       <option value="">Все</option>
@@ -8,5 +11,11 @@
     </select>
   </label>
   <label><input type="checkbox" name="available" value="1" {% if available %}checked{% endif %}> Только со свободной нагрузкой</label>
+  <label class="field">Сортировка
+    <select name="sort">
+      <option value="">По имени</option>
+      <option value="load" {% if request.GET.sort == 'load' %}selected{% endif %}>По нагрузке</option>
+    </select>
+  </label>
   <button type="submit">Применить</button>
 </form>
