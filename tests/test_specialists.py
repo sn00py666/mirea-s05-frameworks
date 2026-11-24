@@ -13,9 +13,9 @@ def test_catalog_search_and_sort(specialists):
     new_id = add_specialist(specialists, "  Второй техник  ",
                             ["hardware", "hardware"], 2)
     assert new_id == 3
-    assert specialists[3]["categories"] == ["hardware"]
+    assert specialists[3].categories == ["hardware"]
     assert len(find_specialist(specialists, "ТЕХНИК")) == 2
-    assert sort_specialists(specialists)[0]["name"] == "Администратор"
+    assert sort_specialists(specialists)[0].name == "Администратор"
 
 
 @pytest.mark.parametrize("name,categories,limit", [

@@ -5,6 +5,7 @@ from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 
+from domain import Specialist, Ticket
 from specialists import (
     active_count, add_specialist, available_specialists, find_specialist,
     sort_specialists,
@@ -39,34 +40,34 @@ MENU = """
 """
 
 
-def show_tickets(tickets: list[dict]) -> None:
+def show_tickets(tickets: list[Ticket]) -> None:
     """Вывести заявки в порядке приоритета и времени создания."""
     if not tickets:
         print("Заявок нет")
     for item in sort_tickets(tickets):
-        print(f"#{item['id']} | {item['priority']} | {item['status']} | "
-              f"{item['title']}")
-        print(f"  {item['category']} | {item['created_at']} | "
-              f"Исполнитель: {item['assigned_to'] or '-'}")
-        print(f"  {item['description']}")
-        print("  " + get_ticket_status(item["status"] == "resolved"))
+        print(f"#{item.id} | {item.priority} | {item.status} | "
+              f"{item.title}")
+        print(f"  {item.category} | {item.created_at} | "
+              f"Исполнитель: {item.assigned_to or '-'}")
+        print(f"  {item.description}")
+        print("  " + get_ticket_status(item.status == "resolved"))
 
 
 def show_specialists(
-    specialists: dict[int, dict], tickets: list[dict],
+    specialists: dict[int, Specialist], tickets: list[Ticket],
 ) -> None:
     """Вывести каталог и активную нагрузку каждого специалиста."""
     if not specialists:
         print("Специалистов нет")
     for item in sort_specialists(specialists):
-        count = active_count(tickets, item["id"])
-        print(f"#{item['id']} | {item['name']} | "
-              f"{', '.join(item['categories'])} | "
-              f"Нагрузка: {count}/{item['max_active']}")
+        count = active_count(tickets, item.id)
+        print(f"#{item.id} | {item.name} | "
+              f"{', '.join(item.categories)} | "
+              f"Нагрузка: {count}/{item.max_active}")
 
 
 def edit_tickets(
-    choice: str, tickets: list[dict], specialists: dict[int, dict],
+    choice: str, tickets: list[Ticket], specialists: dict[int, Specialist],
 ) -> str:
     """Выполнить выбранное изменение в рабочей копии журнала."""
     if choice == "2":
@@ -92,7 +93,7 @@ def edit_tickets(
 
 
 def view_data(
-    choice: str, tickets: list[dict], specialists: dict[int, dict],
+    choice: str, tickets: list[Ticket], specialists: dict[int, Specialist],
 ) -> None:
     """Обработать пункты меню, которые только читают данные."""
     if choice == "1":
@@ -111,7 +112,7 @@ def view_data(
     elif choice == "7":
         category = input_choice("Категория: ", CATEGORIES)
         found = available_specialists(specialists, tickets, category)
-        show_specialists({item["id"]: item for item in found}, tickets)
+        show_specialists({item.id: item for item in found}, tickets)
     elif choice == "11":
         for name, count in ticket_statistics(tickets).items():
             print(f"{name}: {count}")
@@ -120,7 +121,7 @@ def view_data(
         show_tickets(filter_tickets(tickets, since=since))
     elif choice == "13":
         found = find_specialist(specialists, input("Имя: "))
-        show_specialists({item["id"]: item for item in found}, tickets)
+        show_specialists({item.id: item for item in found}, tickets)
     else:
         print("Неизвестный пункт меню")
 

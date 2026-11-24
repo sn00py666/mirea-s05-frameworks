@@ -42,8 +42,8 @@ def test_bad_creation_does_not_change_list(tickets, users, stopped, category):
 
 def test_ticket_lifecycle(tickets, specialists):
     assign_ticket(tickets, specialists, 1, 1)
-    assert get_ticket(tickets, 1)["status"] == "in_progress"
-    assert get_ticket(tickets, 1)["assigned_to"] == 1
+    assert get_ticket(tickets, 1).status == "in_progress"
+    assert get_ticket(tickets, 1).assigned_to == 1
     change_status(tickets, 1, "resolved")
     assert get_ticket_status(True) == "Заявка решена"
     assert get_ticket_status(False) == "Заявка не решена"
@@ -54,7 +54,7 @@ def test_ticket_lifecycle(tickets, specialists):
 def test_cancellation_keeps_history_and_ids(tickets):
     cancel_ticket(tickets, 1)
     assert len(tickets) == 2
-    assert get_ticket(tickets, 1)["status"] == "cancelled"
+    assert get_ticket(tickets, 1).status == "cancelled"
     assert create_ticket(tickets, "Новая", "Описание неисправности",
                          "hardware", 1, False) == 3
 
@@ -78,13 +78,13 @@ def test_cannot_resolve_unassigned_or_assign_twice(tickets, specialists):
 
 
 def test_search_filters_and_sorting(tickets):
-    assert [t["id"] for t in find_tickets(tickets, "ПЕЧАТАЕТ")] == [1]
+    assert [t.id for t in find_tickets(tickets, "ПЕЧАТАЕТ")] == [1]
     assert find_tickets(tickets, "несуществующее") == []
-    assert [t["id"] for t in filter_tickets(
+    assert [t.id for t in filter_tickets(
         tickets, "new", "high", date(2026, 9, 16))] == [2]
     assert filter_tickets(tickets, since=date(2026, 9, 17)) == []
-    assert [t["id"] for t in sort_tickets(tickets)] == [2, 1]
-    assert [t["id"] for t in tickets] == [1, 2]
+    assert [t.id for t in sort_tickets(tickets)] == [2, 1]
+    assert [t.id for t in tickets] == [1, 2]
 
 
 def test_statistics_include_empty_statuses(tickets):

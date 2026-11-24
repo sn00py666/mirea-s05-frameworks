@@ -23,7 +23,7 @@ def test_all_menu_items(tmp_path, monkeypatch, capsys, tickets, specialists):
     ])
     assert main.run_menu(tmp_path) == 0
     restored = load_tickets(tmp_path / "tickets.json")
-    assert [item["status"] for item in restored] == [
+    assert [item.status for item in restored] == [
         "resolved", "cancelled", "new"]
     assert len(load_specialists(tmp_path / "specialists.json")) == 3
     output = capsys.readouterr().out

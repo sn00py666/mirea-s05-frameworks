@@ -1,6 +1,7 @@
 """Проверки JSON, ссылок и сохранности файла при ошибке записи."""
 
 import json
+from dataclasses import asdict
 
 import pytest
 
@@ -41,9 +42,9 @@ def test_invalid_json(tmp_path, text):
     ("work_stopped", "false"), ("assigned_to", 1),
 ])
 def test_bad_ticket_schema(tmp_path, tickets, field, value):
-    tickets[0][field] = value
+    setattr(tickets[0], field, value)
     path = tmp_path / "invalid.json"
-    path.write_text(json.dumps(tickets))
+    path.write_text(json.dumps([asdict(item) for item in tickets]))
     with pytest.raises(ValueError):
         load_tickets(path)
 
@@ -56,8 +57,8 @@ def test_duplicate_identifiers(tmp_path, tickets):
 
 
 def test_bad_cross_file_reference(tickets, specialists):
-    tickets[0]["assigned_to"] = 999
-    tickets[0]["status"] = "in_progress"
+    tickets[0].assigned_to = 999
+    tickets[0].status = "in_progress"
     with pytest.raises(ValueError, match="отсутствующего"):
         validate_links(tickets, specialists)
 
