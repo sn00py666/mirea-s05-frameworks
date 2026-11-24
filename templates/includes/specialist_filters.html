@@ -1,0 +1,12 @@
+<form method="get" class="panel filter-grid">
+  <label class="field">Категория
+    <select name="category">
+      <option value="">Все</option>
+      {% for code, name in categories %}
+      <option value="{{ code }}" {% if selected == code %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label><input type="checkbox" name="available" value="1" {% if available %}checked{% endif %}> Только со свободной нагрузкой</label>
+  <button type="submit">Применить</button>
+</form>

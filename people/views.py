@@ -1,18 +1,22 @@
 from django.http import Http404
 from django.shortcuts import render
 
-from portal.data import specialist_list
+from db.import_json import CATEGORIES
+from portal.data import get_specialist, specialist_list
 
 
 def index(request):
-    return render(request, "people/list.html",
-                  {"specialists": specialist_list()})
+    category = request.GET.get("category", "")
+    available = request.GET.get("available") == "1"
+    return render(request, "people/list.html", {
+        "specialists": specialist_list(category, available),
+        "categories": CATEGORIES.items(), "selected": category,
+        "available": available,
+    })
 
 
 def detail(request, pk):
-    specialist = next(
-        (item for item in specialist_list() if item.id == pk), None,
-    )
+    specialist = get_specialist(pk)
     if specialist is None:
         raise Http404("Специалист не найден")
     return render(request, "people/detail.html", {"specialist": specialist})

@@ -1,7 +1,7 @@
 from django.http import Http404
 from django.shortcuts import render
 
-from portal.data import ticket_list
+from portal.data import get_ticket, ticket_list
 
 
 def index(request):
@@ -9,7 +9,7 @@ def index(request):
 
 
 def detail(request, pk):
-    ticket = next((item for item in ticket_list() if item.id == pk), None)
+    ticket = get_ticket(pk)
     if ticket is None:
         raise Http404("Заявка не найдена")
     return render(request, "journal/detail.html", {"ticket": ticket})

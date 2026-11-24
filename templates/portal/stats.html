@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+<h1>Статистика заявок</h1>
+<div class="panel">
+  <p>Всего заявок: <strong>{{ total }}</strong></p>
+  <dl>{% for label, count in counts %}<dt>{{ label }}</dt><dd>{{ count }}</dd>{% endfor %}</dl>
+</div>
+{% endblock %}

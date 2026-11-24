@@ -2,7 +2,7 @@
 {% block title %}Специалисты{% endblock %}
 {% block content %}
 <h1>Специалисты</h1>
-{% block filters %}{% endblock %}
+{% block filters %}{% include "includes/specialist_filters.html" %}{% endblock %}
 <div class="rows">
   {% for item in specialists %}
   <article class="row">

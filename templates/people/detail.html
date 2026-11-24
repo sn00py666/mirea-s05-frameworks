@@ -5,6 +5,6 @@
 <div class="panel">
   <p>Категории обслуживания: {{ specialist.categories|join:", " }}</p>
   <p>Лимит активных заявок: {{ specialist.max_active }}</p>
-  {% block workload %}{% endblock %}
+  {% block workload %}<p>В работе: {{ specialist.active }}</p>{% endblock %}
 </div>
 {% endblock %}
