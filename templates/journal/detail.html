@@ -1,5 +1,20 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8">
-<title>{{ ticket.title }}</title><style>body{font:1rem system-ui;margin:3rem auto;max-width:56rem}a{color:#184e77}</style></head>
-<body><nav><a href="/">Главная</a> · <a href="/tickets/">Заявки</a> · <a href="/specialists/">Специалисты</a></nav>
-<main><h1>{{ ticket.title }}</h1><p>{{ ticket.description }}</p><p>{{ ticket.status }} · {{ ticket.priority }}</p></main></body></html>
+{% extends "base.html" %}
+{% block title %}Заявка №{{ ticket.id }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'journal:index' %}">← Журнал заявок</a></p>
+<h1>{{ ticket.title }}</h1>
+<div class="panel">
+  <p class="muted">Заявка №{{ ticket.id }} · {{ ticket.created_at|date:"d.m.Y H:i"|default:ticket.created_at }}</p>
+  <p>{{ ticket.description|linebreaksbr }}</p>
+  <dl>
+    <dt>Категория</dt><dd>{{ ticket.get_category_display|default:ticket.category }}</dd>
+    <dt>Приоритет</dt><dd>{{ ticket.get_priority_display|default:ticket.priority }}</dd>
+    <dt>Статус</dt><dd>{{ ticket.get_status_display|default:ticket.status }}</dd>
+    <dt>Затронуто пользователей</dt><dd>{{ ticket.affected_users }}</dd>
+    {% if ticket.assigned_to_id or ticket.assigned_to %}
+    <dt>Исполнитель</dt><dd>{{ ticket.assigned_to }}</dd>
+    {% endif %}
+  </dl>
+  {% block actions %}{% endblock %}
+</div>
+{% endblock %}
