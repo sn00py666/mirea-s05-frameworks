@@ -1,0 +1,24 @@
+{% if assignment %}
+<form method="post" action="{% url 'journal:assign' ticket.id %}">
+  {% csrf_token %}
+  {{ assignment.as_p }}
+  <button>Назначить</button>
+</form>
+{% endif %}
+{% if editable %}
+<div class="toolbar">
+  <a href="{% url 'journal:edit' ticket.id %}">Редактировать</a>
+  <div>
+    {% if ticket.status == 'in_progress' %}
+    <form class="inline" method="post" action="{% url 'journal:resolve' ticket.id %}">
+      {% csrf_token %}
+      <button>Отметить решённой</button>
+    </form>
+    {% endif %}
+    <form class="inline" method="post" action="{% url 'journal:cancel' ticket.id %}">
+      {% csrf_token %}
+      <button class="danger">Отменить заявку</button>
+    </form>
+  </div>
+</div>
+{% endif %}

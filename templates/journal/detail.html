@@ -15,6 +15,6 @@
     <dt>Исполнитель</dt><dd>{{ ticket.assigned_to }}</dd>
     {% endif %}
   </dl>
-  {% block actions %}{% endblock %}
+  {% block actions %}{% include "includes/ticket_actions.html" %}{% endblock %}
 </div>
 {% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{% if ticket %}Редактирование заявки{% else %}Новая заявка{% endif %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'journal:index' %}">← Журнал заявок</a></p>
+<h1>{% if ticket %}Редактирование заявки №{{ ticket.id }}{% else %}Новая заявка{% endif %}</h1>
+<form method="post" class="panel form-page">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Сохранить</button>
+</form>
+{% endblock %}

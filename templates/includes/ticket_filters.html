@@ -1,24 +1,7 @@
 <form method="get" class="panel filter-grid">
-  <label class="field">Поиск
-    <input name="q" value="{{ request.GET.q }}">
-  </label>
-  <label class="field">Статус
-    <select name="status"><option value="">Все</option>
-    {% for code, label in statuses %}
-    <option value="{{ code }}" {% if request.GET.status == code %}selected{% endif %}>{{ label }}</option>
-    {% endfor %}</select>
-  </label>
-  <label class="field">Категория
-    <select name="category"><option value="">Все</option>
-    {% for item in categories %}
-    <option value="{{ item.pk }}" {% if request.GET.category == item.pk %}selected{% endif %}>{{ item }}</option>
-    {% endfor %}</select>
-  </label>
-  <label><input type="checkbox" name="active" value="1" {% if request.GET.active == "1" %}checked{% endif %}> Только открытые</label>
-  <label class="field">Сортировка
-    <select name="sort">{% for code, label in sorts %}
-    <option value="{{ code }}" {% if request.GET.sort == code %}selected{% endif %}>{{ label }}</option>
-    {% endfor %}</select>
-  </label>
-  <button>Найти</button>
+  {{ filter.non_field_errors }}
+  {% for field in filter %}
+  <div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+  {% endfor %}
+  <button type="submit">Найти</button>
 </form>
