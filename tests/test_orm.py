@@ -66,6 +66,28 @@ def test_cyrillic_filter(imported, client):
     assert [ticket.pk for ticket in response.context["tickets"]] == [1]
 
 
+def test_ordering_and_paging(imported, client):
+    first = client.get("/tickets/", {"sort": "newest"})
+    second = client.get("/tickets/", {"sort": "newest", "page": 2})
+    assert len(first.context["tickets"]) == 5
+    assert len(second.context["tickets"]) == 5
+    assert first.context["tickets"][0].pk == (
+        Ticket.objects.order_by("-created_at", "-pk").first().pk
+    )
+    assert set(first.context["tickets"]).isdisjoint(second.context["tickets"])
+
+
+def test_specialist_url_and_admin(imported, admin_client):
+    person = Specialist.objects.get(pk=1)
+    assert admin_client.get(person.get_absolute_url()).status_code == 200
+    response = admin_client.get(
+        "/admin/journal/ticket/", {"q": "ПРИНТЕР", "status__exact": "new"},
+    )
+    assert response.context["cl"].result_count == 1
+    response = admin_client.get("/admin/people/specialist/1/change/")
+    assert response.status_code == 200
+
+
 def test_related_filters_pagination_and_person_search(imported, client):
     def get_list(**parameters):
         return client.get("/tickets/", parameters).context["page_obj"]

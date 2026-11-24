@@ -6,8 +6,21 @@ from django.utils import timezone
 
 from tickets import select_priority
 
+from .querysets import TicketQuerySet
+
 
 class Ticket(models.Model):
+    class Status(models.TextChoices):
+        NEW = "new", "Новая"
+        IN_PROGRESS = "in_progress", "В работе"
+        RESOLVED = "resolved", "Решена"
+        CANCELLED = "cancelled", "Отменена"
+
+    class Priority(models.TextChoices):
+        HIGH = "high", "Высокий"
+        MEDIUM = "medium", "Средний"
+        LOW = "low", "Низкий"
+
     title = models.CharField(
         "Тема", max_length=200, validators=[MinLengthValidator(3)],
     )
@@ -22,18 +35,20 @@ class Ticket(models.Model):
         "Затронуто пользователей", default=0,
     )
     work_stopped = models.BooleanField("Работа остановлена", default=False)
-    priority = models.CharField("Приоритет", max_length=6, choices=[
-        ("high", "Высокий"), ("medium", "Средний"), ("low", "Низкий"),
-    ], default="low")
-    status = models.CharField("Статус", max_length=11, choices=[
-        ("new", "Новая"), ("in_progress", "В работе"),
-        ("resolved", "Решена"), ("cancelled", "Отменена"),
-    ], default="new")
+    priority = models.CharField(
+        "Приоритет", max_length=6, choices=Priority.choices,
+        default=Priority.LOW,
+    )
+    status = models.CharField(
+        "Статус", max_length=11, choices=Status.choices, default=Status.NEW,
+    )
     assigned_to = models.ForeignKey(
         "people.Specialist", null=True, blank=True, on_delete=models.PROTECT,
         related_name="tickets", verbose_name="Исполнитель",
     )
     created_at = models.DateTimeField("Создана", default=timezone.now)
+
+    objects = TicketQuerySet.as_manager()
 
     class Meta:
         verbose_name = "заявка"

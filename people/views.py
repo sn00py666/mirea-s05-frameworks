@@ -32,6 +32,6 @@ def index(request):
     })
 
 
-def detail(request, pk):
-    specialist = get_object_or_404(with_workload(), pk=pk)
+def detail(request, **lookup):
+    specialist = get_object_or_404(with_workload(), **lookup)
     return render(request, "people/detail.html", {"specialist": specialist})

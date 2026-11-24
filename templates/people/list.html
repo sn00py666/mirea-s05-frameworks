@@ -6,7 +6,7 @@
 <div class="rows">
   {% for item in specialists %}
   <article class="row">
-    <a href="{% url 'people:detail' item.id %}">{{ item.name }}</a>
+    <a href="{{ item.get_absolute_url }}">{{ item.name }}</a>
     <span class="muted">{{ item.categories|join:", " }}</span>
   </article>
   {% empty %}

@@ -1,5 +1,7 @@
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.urls import reverse
+from django.utils.text import slugify
 
 
 class Category(models.Model):
@@ -17,6 +19,8 @@ class Category(models.Model):
 
 class Specialist(models.Model):
     name = models.CharField("Имя", max_length=150)
+    slug = models.SlugField("Адрес", max_length=180, unique=True,
+                            blank=True, allow_unicode=True)
     skills = models.ManyToManyField(
         Category, related_name="specialists", verbose_name="Категории",
     )
@@ -38,6 +42,19 @@ class Specialist(models.Model):
     @property
     def categories(self):
         return [category.name for category in self.skills.all()]
+
+    def get_absolute_url(self):
+        return reverse("people:detail-slug", args=[self.slug])
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.name, allow_unicode=True) or "specialist"
+            self.slug = base
+            number = 2
+            while type(self).objects.filter(slug=self.slug).exists():
+                self.slug = f"{base}-{number}"
+                number += 1
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name

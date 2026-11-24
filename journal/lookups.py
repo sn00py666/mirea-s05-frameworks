@@ -13,9 +13,14 @@ class CaseFold(Transform):
     output_field = TextField()
 
 
+def casefold(value):
+    return value.casefold() if value is not None else None
+
+
 @receiver(connection_created)
 def register_casefold(sender, connection, **kwargs):
     if connection.vendor == "sqlite":
         connection.connection.create_function(
-            "UNICODE_CASEFOLD", 1, str.casefold, deterministic=True,
+            "UNICODE_CASEFOLD", 1, casefold,
+            deterministic=True,
         )
