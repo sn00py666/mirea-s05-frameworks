@@ -82,11 +82,24 @@ class Ticket(models.Model):
         return reverse("journal:detail", args=[self.pk])
 
     def save(self, *args, **kwargs):
-        self.priority = select_priority(self.affected_users, self.work_stopped)
-        if kwargs.get("update_fields") is not None:
-            fields = set(kwargs["update_fields"])
-            if fields & {"affected_users", "work_stopped"}:
-                kwargs["update_fields"] = fields | {"priority"}
+        fields = kwargs.get("update_fields")
+        if fields is None:
+            self.priority = select_priority(
+                self.affected_users, self.work_stopped,
+            )
+        else:
+            fields = set(fields)
+            inputs = {"affected_users", "work_stopped"}
+            if fields & (inputs | {"priority"}):
+                # Значения вне update_fields остаются прежними в базе.
+                values = {key: getattr(self, key) for key in inputs & fields}
+                missing = inputs - fields
+                if missing:
+                    old = Ticket.objects.values(*missing).get(pk=self.pk)
+                    values.update(old)
+                self.priority = select_priority(**values)
+                fields.add("priority")
+            kwargs["update_fields"] = fields
         super().save(*args, **kwargs)
 
 

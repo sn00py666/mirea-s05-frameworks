@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from db.database import DB_PATH, connect
+from db.import_json import import_json
 from journal.models import Ticket
 from people.models import Category, Specialist
 
@@ -22,6 +23,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, source, **options):
+        if source == DB_PATH and not source.exists():
+            import_json(source.parent, source)
         if not source.is_file():
             raise CommandError(f"База ПР7 не найдена: {source}")
         if Ticket.objects.exists() or Specialist.objects.exists():

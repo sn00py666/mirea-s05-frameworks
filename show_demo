@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+if [ -x .venv/bin/python ]; then PATH="$PWD/.venv/bin:$PATH"; fi
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python -m pytest -v -k foreign_ticket
+python -m pytest -q
+python -m flake8 .
