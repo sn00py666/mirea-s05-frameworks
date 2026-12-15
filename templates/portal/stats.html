@@ -7,6 +7,14 @@
   <p>Максимум затронутых пользователей: {{ maximum|default_if_none:"—" }}</p>
   <dl>{% for label, count in counts %}<dt>{{ label }}</dt><dd>{{ count }}</dd>{% endfor %}</dl>
   <h2>По категориям</h2>
+  <form method="get" action="{% url 'stats' %}">
+    <label for="min-count">Количество заявок в категории</label>
+    <select id="min-count" name="min_count">
+      <option value="" {% if not show_large_groups %}selected{% endif %}>Все категории</option>
+      <option value="4" {% if show_large_groups %}selected{% endif %}>От 4 заявок</option>
+    </select>
+    <button type="submit">Применить</button>
+  </form>
   <dl>{% for item in categories %}<dt>{{ item.category__name }}</dt><dd>{{ item.count }}</dd>
   {% empty %}<dt>Данных нет</dt>{% endfor %}</dl>
 </div>

@@ -103,3 +103,8 @@ def test_related_filters_pagination_and_person_search(imported, client):
     assert len(response.context["specialists"]) == 1
     stats = client.get("/stats/").context["categories"]
     assert sum(row["count"] for row in stats) == 12
+    filtered = client.get("/stats/", {"min_count": "4"})
+    assert list(filtered.context["categories"]) == [
+        row for row in stats if row["count"] >= 4
+    ]
+    assert filtered.context["total"] == 12

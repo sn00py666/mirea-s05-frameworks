@@ -1,7 +1,9 @@
-from django.core.paginator import Paginator
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_POST
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
+
+from portal.mixins import DataMixin
 
 from .forms import AssignmentForm, TicketFilterForm, TicketForm
 from .models import Ticket, priority_order
@@ -15,14 +17,20 @@ ORDER_BY = {
 OPEN_STATES = (Ticket.Status.NEW, Ticket.Status.IN_PROGRESS)
 
 
-def index(request):
-    data = request.GET.copy()
-    data.setdefault("sort", "priority")
-    form = TicketFilterForm(data)
-    tickets = Ticket.objects.with_contacts()
-    sort = "priority"
-    if form.is_valid():
-        values = form.cleaned_data
+class TicketList(DataMixin, ListView):
+    title = "Журнал заявок"
+    template_name = "journal/list.html"
+    context_object_name = "tickets"
+    model = Ticket
+
+    def get_queryset(self):
+        data = self.request.GET.copy()
+        data.setdefault("sort", "priority")
+        self.filters = TicketFilterForm(data)
+        tickets = super().get_queryset().with_contacts()
+        if not self.filters.is_valid():
+            return tickets.none()
+        values = self.filters.cleaned_data
         category = values["category"]
         tickets = tickets.matching(
             status=values["status"], category=category.pk if category else "",
@@ -30,55 +38,48 @@ def index(request):
         )
         if values["since"]:
             tickets = tickets.filter(created_at__date__gte=values["since"])
-        sort = values["sort"] or sort
-    else:
-        tickets = tickets.none()
-    page = Paginator(tickets.order_by(*ORDER_BY[sort]), 5).get_page(
-        request.GET.get("page"),
-    )
-    return render(request, "journal/list.html", {
-        "tickets": page.object_list, "page_obj": page, "filter": form,
-    })
+        return tickets.order_by(*ORDER_BY[values["sort"] or "priority"])
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(filter=self.filters, **kwargs)
 
 
-def ticket_detail(request, ticket, assignment=None):
-    if assignment is None and ticket.status == Ticket.Status.NEW:
-        assignment = AssignmentForm(ticket=ticket)
-    return render(request, "journal/detail.html", {
-        "ticket": ticket, "assignment": assignment,
-        "editable": ticket.status in OPEN_STATES,
-    })
+class TicketDetail(DataMixin, DetailView):
+    title = "Карточка заявки"
+    model = Ticket
+    template_name = "journal/detail.html"
+
+    def get_queryset(self):
+        return super().get_queryset().with_contacts()
+
+    def get_context_data(self, **kwargs):
+        ticket = self.object
+        if ticket.status == Ticket.Status.NEW:
+            kwargs.setdefault("assignment", AssignmentForm(ticket=ticket))
+        return super().get_context_data(
+            editable=ticket.status in OPEN_STATES, **kwargs,
+        )
 
 
-def detail(request, pk):
-    return ticket_detail(
-        request, get_object_or_404(Ticket.objects.with_contacts(), pk=pk),
-    )
+class TicketEditor(DataMixin):
+    model = Ticket
+    template_name = "journal/form.html"
+    form_class = TicketForm
+
+    @transaction.atomic
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
 
 
-def edit_form(request, ticket=None):
-    form = TicketForm(
-        request.POST if request.method == "POST" else None,
-        instance=ticket,
-    )
-    if request.method == "POST" and form.is_valid():
-        return redirect(form.save())
-    return render(request, "journal/form.html", {
-        "form": form, "ticket": ticket,
-    })
+class TicketCreate(TicketEditor, CreateView):
+    title = "Новая заявка"
 
 
-@require_http_methods(["GET", "POST"])
-@transaction.atomic
-def create(request):
-    return edit_form(request)
+class TicketUpdate(TicketEditor, UpdateView):
+    title = "Редактирование заявки"
 
-
-@require_http_methods(["GET", "POST"])
-@transaction.atomic
-def edit(request, pk):
-    ticket = get_object_or_404(Ticket, pk=pk, status__in=OPEN_STATES)
-    return edit_form(request, ticket)
+    def get_queryset(self):
+        return super().get_queryset().filter(status__in=OPEN_STATES)
 
 
 @require_POST
@@ -93,7 +94,10 @@ def assign(request, pk):
         ticket.status = Ticket.Status.IN_PROGRESS
         ticket.save(update_fields=["assigned_to", "status"])
         return redirect(ticket)
-    return ticket_detail(request, ticket, form)
+    return render(request, "journal/detail.html", {
+        "ticket": ticket, "assignment": form, "editable": True,
+        "title": TicketDetail.title,
+    })
 
 
 @require_POST

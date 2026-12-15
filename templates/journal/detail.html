@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% block title %}Заявка №{{ ticket.id }}{% endblock %}
 {% block content %}
 <p><a href="{% url 'journal:index' %}">← Журнал заявок</a></p>
 <h1>{{ ticket.title }}</h1>

@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% block title %}Журнал заявок{% endblock %}
 {% block content %}
 <div class="toolbar"><h1>Журнал заявок</h1><a class="button" href="{% url 'journal:create' %}">Новая заявка</a></div>
 {% block filters %}{% include "includes/ticket_filters.html" %}{% endblock %}
