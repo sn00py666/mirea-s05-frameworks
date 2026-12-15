@@ -8,6 +8,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from accounts.models import User
 from db.database import DB_PATH, connect
 from journal.models import Ticket
 from people.models import Category, Specialist
@@ -40,6 +41,10 @@ class Command(BaseCommand):
             for row in legacy.execute("SELECT * FROM specialists"):
                 specialist = Specialist.objects.create(**dict(row))
                 specialist.skills.set(skills.get(specialist.pk, []))
+            owner = User.objects.create_user(
+                username="legacy", email="legacy@example.invalid",
+                display_name="Учебный архив",
+            )
             for row in legacy.execute("SELECT * FROM tickets"):
                 fields = dict(row)
                 fields["created_at"] = timezone.make_aware(
@@ -47,7 +52,7 @@ class Command(BaseCommand):
                 )
                 fields["category_id"] = fields.pop("category")
                 fields["assigned_to_id"] = fields.pop("assigned_to")
-                Ticket.objects.create(**fields)
+                Ticket.objects.create(owner=owner, **fields)
         self.stdout.write(self.style.SUCCESS(
             f"Перенесено: {Ticket.objects.count()} заявок, "
             f"{Specialist.objects.count()} специалистов.",

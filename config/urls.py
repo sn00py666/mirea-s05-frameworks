@@ -7,6 +7,7 @@ from portal import views
 handler404 = views.not_found
 
 urlpatterns = [
+    path("accounts/", include("accounts.urls")),
     path("admin/", admin.site.urls),
     path("", views.HomeView.as_view(), name="home"),
     path("stats/", views.stats, name="stats"),

@@ -1,6 +1,8 @@
 from datetime import timedelta
 
 import pytest
+
+from accounts.models import User
 from django.core.management import call_command
 from django.test import Client
 from django.utils import timezone
@@ -10,8 +12,9 @@ from people.models import Specialist
 
 
 @pytest.fixture(autouse=True)
-def seed(db):
+def seed(db, client):
     call_command("import_legacy")
+    client.force_login(User.objects.get(username="legacy"))
 
 
 @pytest.fixture
@@ -85,6 +88,7 @@ def test_capacity_released_on_cancellation(client, payload):
 
 def test_csrf_and_missing_ticket():
     client = Client(enforce_csrf_checks=True)
+    client.force_login(User.objects.get(username="legacy"))
     page = client.get("/tickets/new/")
     assert b"csrfmiddlewaretoken" in page.content
     assert client.post("/tickets/new/", {}).status_code == 403

@@ -1,6 +1,8 @@
 from contextlib import closing
 
 import pytest
+
+from accounts.models import User
 from django.core.management import call_command
 from django.core.management.base import CommandError
 
@@ -10,8 +12,9 @@ from people.models import Specialist
 
 
 @pytest.fixture
-def imported(db):
+def imported(db, client):
     call_command("import_legacy")
+    client.force_login(User.objects.get(username="legacy"))
 
 
 def test_preserves_legacy_keys_and_links(imported):
@@ -47,6 +50,7 @@ def test_workload_and_stats(imported, client):
 
 def test_orm_crud_in_isolated_database(imported):
     ticket = Ticket.objects.create(
+        owner=User.objects.get(username="legacy"),
         title="Проверка ORM", description="Учебная запись для проверки.",
         category_id="software", affected_users=20,
     )

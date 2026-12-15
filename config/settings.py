@@ -30,7 +30,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 DATABASES = {"default": {
     "ENGINE": "django.db.backends.sqlite3",
-    "NAME": BASE_DIR / "db.sqlite3",
+    "NAME": BASE_DIR / "db4.sqlite3",
     "OPTIONS": {"transaction_mode": "IMMEDIATE"},
 }}
 
@@ -55,3 +55,17 @@ INTERNAL_IPS = ["127.0.0.1", "::1"]
 if DEBUG:
     INSTALLED_APPS.append("debug_toolbar")
     MIDDLEWARE.insert(1, "debug_toolbar.middleware.DebugToolbarMiddleware")
+
+INSTALLED_APPS.append("accounts")
+AUTH_USER_MODEL = "accounts.User"
+LOGIN_REDIRECT_URL = "journal:index"
+LOGOUT_REDIRECT_URL = "home"
+EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+EMAIL_FILE_PATH = BASE_DIR / "sent_emails"
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation." + validator}
+    for validator in (
+        "MinimumLengthValidator", "CommonPasswordValidator",
+        "NumericPasswordValidator", "UserAttributeSimilarityValidator",
+    )
+]

@@ -1,3 +1,5 @@
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -17,7 +19,12 @@ ORDER_BY = {
 OPEN_STATES = (Ticket.Status.NEW, Ticket.Status.IN_PROGRESS)
 
 
-class TicketList(DataMixin, ListView):
+class OwnerMixin(LoginRequiredMixin, DataMixin):
+    def get_queryset(self):
+        return super().get_queryset().filter(owner=self.request.user)
+
+
+class TicketList(OwnerMixin, ListView):
     title = "Журнал заявок"
     template_name = "journal/list.html"
     context_object_name = "tickets"
@@ -44,7 +51,7 @@ class TicketList(DataMixin, ListView):
         return super().get_context_data(filter=self.filters, **kwargs)
 
 
-class TicketDetail(DataMixin, DetailView):
+class TicketDetail(OwnerMixin, DetailView):
     title = "Карточка заявки"
     model = Ticket
     template_name = "journal/detail.html"
@@ -61,7 +68,7 @@ class TicketDetail(DataMixin, DetailView):
         )
 
 
-class TicketEditor(DataMixin):
+class TicketEditor(OwnerMixin):
     model = Ticket
     template_name = "journal/form.html"
     form_class = TicketForm
@@ -74,6 +81,10 @@ class TicketEditor(DataMixin):
 class TicketCreate(TicketEditor, CreateView):
     title = "Новая заявка"
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
 
 class TicketUpdate(TicketEditor, UpdateView):
     title = "Редактирование заявки"
@@ -82,11 +93,13 @@ class TicketUpdate(TicketEditor, UpdateView):
         return super().get_queryset().filter(status__in=OPEN_STATES)
 
 
+@login_required
 @require_POST
 @transaction.atomic
 def assign(request, pk):
     ticket = get_object_or_404(
-        Ticket.objects.with_contacts(), pk=pk, status=Ticket.Status.NEW,
+        request.user.requests.with_contacts(), pk=pk,
+        status=Ticket.Status.NEW,
     )
     form = AssignmentForm(request.POST, ticket=ticket)
     if form.is_valid():
@@ -100,19 +113,25 @@ def assign(request, pk):
     })
 
 
+@login_required
 @require_POST
 @transaction.atomic
 def cancel(request, pk):
-    ticket = get_object_or_404(Ticket, pk=pk, status__in=OPEN_STATES)
+    ticket = get_object_or_404(
+        request.user.requests, pk=pk, status__in=OPEN_STATES,
+    )
     ticket.status = Ticket.Status.CANCELLED
     ticket.save(update_fields=["status"])
     return redirect(ticket)
 
 
+@login_required
 @require_POST
 @transaction.atomic
 def resolve(request, pk):
-    ticket = get_object_or_404(Ticket, pk=pk, status=Ticket.Status.IN_PROGRESS)
+    ticket = get_object_or_404(
+        request.user.requests, pk=pk, status=Ticket.Status.IN_PROGRESS,
+    )
     ticket.status = Ticket.Status.RESOLVED
     ticket.save(update_fields=["status"])
     return redirect(ticket)

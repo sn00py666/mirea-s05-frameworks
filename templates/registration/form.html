@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title|default:"Вход" }}</h1>
+<form class="panel form-page" method="post">
+  {% csrf_token %}
+  {% if form.display_name and user.is_authenticated %}
+    <p>Логин — {{ user.username }}</p>
+    {% if active != None %}<p>Открытых заявок — {{ active }}</p>{% endif %}
+  {% endif %}
+  {{ form.as_p }}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <button>{% if form.username and form.password %}Войти{% elif form.password1 %}Зарегистрироваться{% elif form.email and not form.display_name %}Отправить письмо{% else %}Сохранить{% endif %}</button>
+</form>
+{% if form.password %}<a href="{% url 'password_reset' %}">Забыли пароль?</a>{% endif %}
+{% if form.display_name and user.is_authenticated %}<a href="{% url 'password_change' %}">Изменить пароль</a>{% endif %}
+{% endblock %}

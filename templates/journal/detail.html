@@ -6,6 +6,7 @@
   <p class="muted">Заявка №{{ ticket.id }} · {{ ticket.created_at|date:"d.m.Y H:i"|default:ticket.created_at }}</p>
   <p>{{ ticket.description|linebreaksbr }}</p>
   <dl>
+    <dt>Владелец</dt><dd>{{ ticket.owner }}</dd>
     <dt>Категория</dt><dd>{{ ticket.category }}</dd>
     <dt>Приоритет</dt><dd>{{ ticket.get_priority_display|default:ticket.priority }}</dd>
     <dt>Статус</dt><dd>{{ ticket.get_status_display|default:ticket.status }}</dd>

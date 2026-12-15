@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import MinLengthValidator
 from django.db import models
 from django.db.models import Case, IntegerField, Q, Value, When
@@ -21,6 +22,10 @@ class Ticket(models.Model):
         MEDIUM = "medium", "Средний"
         LOW = "low", "Низкий"
 
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+        related_name="requests", verbose_name="Владелец",
+    )
     title = models.CharField(
         "Тема", max_length=200, validators=[MinLengthValidator(3)],
     )

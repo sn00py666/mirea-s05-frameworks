@@ -10,3 +10,5 @@ venv/
 
 .coverage
 htmlcov/
+db4.sqlite3
+sent_emails/
